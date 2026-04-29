@@ -1,0 +1,25 @@
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import HomePage from "./pages/HomePage";
+import AllPostsPage from "./pages/AllPostsPage";
+import PostDetail from "./pages/PostDetail";
+import Footer from "./components/Footer";
+import { ROUTES } from "./config";
+
+function App() {
+  return (
+    <div className="flex flex-col min-h-screen bg-background text-text-primary">
+      <Navbar />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+        <Routes>
+          <Route path={ROUTES.HOME} element={<HomePage />} />
+          <Route path={ROUTES.POSTS} element={<AllPostsPage />} />
+          <Route path={ROUTES.POST_DETAIL} element={<PostDetail />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default App;

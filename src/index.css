@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-background: #0b1120;
+  --color-surface: #1e293b;
+  --color-text-primary: #e2e8f0;
+  --color-text-secondary: #94a3b8;
+  --color-accent: #10b981;
+  --color-accent-hover: #34d399;
+  --color-border: #334155;
+  --max-width-8xl: 90rem; /* 1440px */
+}
+
+@layer base {
+  body {
+    @apply font-normal text-text-primary antialiased;
+  }
+}
+
+/* smooth transitions for all colour changes */
+* {
+  @apply transition-colors duration-200;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+/* Green scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background); /* or #0b1120 */
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-accent); /* #10b981 */
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-hover); /* #34d399 */
+}
+
+/* Firefox ScrollBar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) var(--color-background);
+}
+
+body {
+  font-weight: 400;
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
