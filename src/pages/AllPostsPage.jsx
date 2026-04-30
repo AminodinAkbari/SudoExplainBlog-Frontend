@@ -59,7 +59,11 @@ const AllPostsPage = () => {
     <div>
       <section className="mb-8">
         <h1 className="text-3xl font-bold text-accent">
-          {searchQuery ? `Results for “${searchQuery}”` : "All Posts"}
+          {searchQuery
+            ? `Results for “${searchQuery}”`
+            : searchTags.length > 0
+              ? `Posts tagged “${searchTags.join(", ")}”`
+              : "All Posts"}
         </h1>
         <p className="text-text-secondary text-sm mt-1">
           Dive into the complete archive.

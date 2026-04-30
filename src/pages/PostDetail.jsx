@@ -78,12 +78,13 @@ const PostDetail = () => {
       {/* Tags and categories (temporary: show IDs until API returns names) */}
       <div className="flex flex-wrap gap-2 mb-4">
         {tags.map((tag) => (
-          <span
+          <Link
             key={tag.slug}
-            className="text-xs px-2 py-0.5 bg-background text-text-secondary rounded border border-border"
+            to={`/posts?tag=${tag.slug}`}
+            className="text-xs px-2 py-0.5 bg-background text-text-secondary rounded border border-border hover:border-accent hover:text-accent transition-colors"
           >
             #{tag.name}
-          </span>
+          </Link>
         ))}
         {category.map((catId) => (
           <span

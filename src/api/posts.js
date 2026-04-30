@@ -3,6 +3,17 @@ import API_BASE_URL from "./config";
 
 const postsApi = axios.create({
   baseURL: API_BASE_URL,
+  paramsSerializer: (params) => {
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach((v) => searchParams.append(key, v));
+      } else if (value !== undefined && value !== null) {
+        searchParams.append(key, value);
+      }
+    });
+    return searchParams.toString();
+  },
 });
 
 /**
@@ -34,12 +45,11 @@ export const fetchPostBySlug = async (slug) => {
  * @returns {Promise<object>} { count, next, previous, results }
  */
 export const searchPosts = async ({ q, tags = [] }) => {
-  const response = await postsApi.get("/posts", {
-    params: {
-      q,
-      ...(tags.length > 0 && { tag: tags }), // tag=one&tag=two
-    },
-  });
+  const params = {};
+  if (q && q.trim()) params.q = q;
+  if (tags.length > 0) params.tag = tags;
+
+  const response = await postsApi.get("/posts", { params });
   return response.data;
 };
 
