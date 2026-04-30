@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { ROUTES } from "../config";
 
+import SearchBar from "./SearchBar";
+
 const Navbar = () => {
   return (
     <nav className="bg-surface border-b border-border shadow-sm">
@@ -18,13 +20,7 @@ const Navbar = () => {
 
           {/* Center: Search (placeholder for now) */}
           <div className="hidden sm:flex flex-1 justify-center px-6">
-            <div className="max-w-md w-full">
-              <input
-                type="text"
-                placeholder="Search posts..."
-                className="w-full bg-background border border-border rounded-full px-4 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
-              />
-            </div>
+            <SearchBar />
           </div>
 
           {/* Right: Navigation links */}
@@ -46,11 +42,7 @@ const Navbar = () => {
 
         {/* Mobile search (shown only below sm) */}
         <div className="sm:hidden pb-3">
-          <input
-            type="text"
-            placeholder="Search posts..."
-            className="w-full bg-background border border-border rounded-full px-4 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
-          />
+          <SearchBar />
         </div>
       </div>
     </nav>

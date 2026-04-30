@@ -1,12 +1,16 @@
-// src/pages/AllPostsPage.jsx
 import { useState, useEffect } from "react";
-import { fetchPosts } from "../api/posts";
+import { useSearchParams } from "react-router-dom";
+import { fetchAllPosts } from "../api/posts";
 import PostCard from "../components/PostCard";
 import PostCardSkeleton from "../components/PostCardSkeleton";
 
-const PAGE_SIZE = 10; // default page size, adjust if your DRF uses something else
+const PAGE_SIZE = 10;
 
 const AllPostsPage = () => {
+  const [searchParams] = useSearchParams();
+  const searchQuery = searchParams.get("q") || "";
+  const searchTags = searchParams.getAll("tag");
+
   const [posts, setPosts] = useState([]);
   const [pagination, setPagination] = useState({ next: null, previous: null });
   const [count, setCount] = useState(0);
@@ -26,20 +30,20 @@ const AllPostsPage = () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchPosts(url);
+      const data = await fetchAllPosts({
+        pageUrl: url,
+        q: searchQuery,
+        tags: searchTags,
+      });
       setPosts(data.results);
       setPagination({ next: data.next, previous: data.previous });
       setCount(data.count);
 
       const nextPage = getPageNumber(data.next);
       const prevPage = getPageNumber(data.previous);
-      if (nextPage) {
-        setCurrentPage(nextPage - 1);
-      } else if (prevPage) {
-        setCurrentPage(prevPage + 1);
-      } else {
-        setCurrentPage(1); // only page
-      }
+      if (nextPage) setCurrentPage(nextPage - 1);
+      else if (prevPage) setCurrentPage(prevPage + 1);
+      else setCurrentPage(1);
     } catch (err) {
       setError("Failed to fetch posts.");
     } finally {
@@ -49,12 +53,14 @@ const AllPostsPage = () => {
 
   useEffect(() => {
     loadPosts(null);
-  }, []);
+  }, [searchQuery, searchTags.join(",")]); // re‑fetch when search params change
 
   return (
     <div>
       <section className="mb-8">
-        <h1 className="text-3xl font-bold text-accent">All Posts</h1>
+        <h1 className="text-3xl font-bold text-accent">
+          {searchQuery ? `Results for “${searchQuery}”` : "All Posts"}
+        </h1>
         <p className="text-text-secondary text-sm mt-1">
           Dive into the complete archive.
         </p>

@@ -27,3 +27,39 @@ export const fetchPostBySlug = async (slug) => {
   const response = await postsApi.get(`/post/${slug}`);
   return response.data;
 };
+
+/**
+ * Search posts by query string and optional tags.
+ * @param {object} params - { q: string, tags: string[] }
+ * @returns {Promise<object>} { count, next, previous, results }
+ */
+export const searchPosts = async ({ q, tags = [] }) => {
+  const response = await postsApi.get("/posts", {
+    params: {
+      q,
+      ...(tags.length > 0 && { tag: tags }), // tag=one&tag=two
+    },
+  });
+  return response.data;
+};
+
+export const fetchAllPosts = async ({
+  pageUrl = null,
+  q = "",
+  tags = [],
+} = {}) => {
+  // If there's a search query or tags, use /posts endpoint (search view)
+  // Otherwise use /posts-lists (published list)
+  const hasSearch = q.trim() || tags.length > 0;
+  const basePath = hasSearch ? "/posts" : "/posts-lists";
+  const url = pageUrl || basePath;
+
+  const params = {};
+  if (!pageUrl) {
+    if (hasSearch && q) params.q = q;
+    if (hasSearch && tags.length) params.tag = tags;
+  }
+
+  const response = await postsApi.get(url, { params });
+  return response.data;
+};
