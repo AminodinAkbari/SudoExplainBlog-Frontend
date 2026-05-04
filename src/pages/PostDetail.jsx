@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { fetchPostBySlug } from "../api/posts";
 import { ROUTES } from "../config";
+import CommentSection from "../components/CommentSection";
 
 const PostDetail = () => {
   const { slug } = useParams();
@@ -124,6 +125,7 @@ const PostDetail = () => {
         className="prose prose-invert max-w-none prose-headings:text-text-primary prose-p:text-text-primary prose-a:text-accent prose-strong:text-text-primary prose-code:text-accent prose-code:bg-background prose-code:px-1 prose-code:rounded prose-code:text-sm"
         dangerouslySetInnerHTML={{ __html: content }}
       />
+      <CommentSection postSlug={slug} />
     </div>
   );
 };

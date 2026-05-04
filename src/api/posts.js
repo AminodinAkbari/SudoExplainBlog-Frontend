@@ -16,6 +16,14 @@ const postsApi = axios.create({
   },
 });
 
+postsApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem("blog_access_token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 /**
  * Fetch posts list.
  * @param {string} pageUrl - Full URL for next/previous page, or null for first page.
