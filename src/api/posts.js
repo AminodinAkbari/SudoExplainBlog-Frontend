@@ -1,22 +1,6 @@
-import axios from "axios";
-import API_BASE_URL from "./config";
+import api from "./interceptors";
 
-const postsApi = axios.create({
-  baseURL: API_BASE_URL,
-  paramsSerializer: (params) => {
-    const searchParams = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
-      if (Array.isArray(value)) {
-        value.forEach((v) => searchParams.append(key, v));
-      } else if (value !== undefined && value !== null) {
-        searchParams.append(key, value);
-      }
-    });
-    return searchParams.toString();
-  },
-});
-
-postsApi.interceptors.request.use((config) => {
+api.interceptors.request.use((config) => {
   const token = localStorage.getItem("blog_access_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -31,7 +15,7 @@ postsApi.interceptors.request.use((config) => {
  */
 export const fetchPosts = async (pageUrl = null, params = {}) => {
   const url = pageUrl || "/posts-lists";
-  const response = await postsApi.get(url, {
+  const response = await api.get(url, {
     params: pageUrl ? undefined : params, // if we pass a full URL, no extra params
   });
   return response.data; // { count, next, previous, results }
@@ -43,7 +27,7 @@ export const fetchPosts = async (pageUrl = null, params = {}) => {
  * @returns {Promise<object>} post data
  */
 export const fetchPostBySlug = async (slug) => {
-  const response = await postsApi.get(`/post/${slug}`);
+  const response = await api.get(`/post/${slug}`);
   return response.data;
 };
 
@@ -57,7 +41,7 @@ export const searchPosts = async ({ q, tags = [] }) => {
   if (q && q.trim()) params.q = q;
   if (tags.length > 0) params.tag = tags;
 
-  const response = await postsApi.get("/posts", { params });
+  const response = await api.get("/posts", { params });
   return response.data;
 };
 
@@ -78,6 +62,6 @@ export const fetchAllPosts = async ({
     if (hasSearch && tags.length) params.tag = tags;
   }
 
-  const response = await postsApi.get(url, { params });
+  const response = await api.get(url, { params });
   return response.data;
 };

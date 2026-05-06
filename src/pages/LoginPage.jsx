@@ -175,7 +175,7 @@ const LoginPage = () => {
                   onClick={() => setLoginShowPassword(!loginShowPassword)}
                   className="ml-2 text-text-secondary hover:text-accent cursor-pointer text-sm"
                 >
-                  {loginShowPassword ? "🙈" : "👁"}
+                  {loginShowPassword ? "Hide" : "👁"}
                 </button>
               </div>
               <button type="submit" className="hidden" />
@@ -238,7 +238,7 @@ const LoginPage = () => {
                   onClick={() => setRegShowPassword(!regShowPassword)}
                   className="ml-2 text-text-secondary hover:text-accent cursor-pointer text-sm"
                 >
-                  {regShowPassword ? "🙈" : "👁"}
+                  {regShowPassword ? "Hide" : "👁"}
                 </button>
               </div>
               <div className="flex items-baseline">
@@ -257,7 +257,7 @@ const LoginPage = () => {
                   onClick={() => setRegShowPassword2(!regShowPassword2)}
                   className="ml-2 text-text-secondary hover:text-accent cursor-pointer text-sm"
                 >
-                  {regShowPassword2 ? "🙈" : "👁"}
+                  {regShowPassword2 ? "Hide" : "👁"}
                 </button>
               </div>
               <button type="submit" className="hidden" />

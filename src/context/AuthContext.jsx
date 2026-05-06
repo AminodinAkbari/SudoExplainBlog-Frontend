@@ -9,14 +9,14 @@ import { setAuthToken } from "../api/interceptors";
 
 const AuthContext = createContext(null);
 
-const STORAGE_KEY = "blog_access_token";
-const USER_KEY = "blog_user";
+const STORAGE_ACCESS = "blog_access_token";
+const STORAGE_REFRESH = "blog_refresh_token";
+const STORAGE_USER = "blog_user";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    // Restore user from localStorage on first load
     try {
-      const saved = localStorage.getItem(USER_KEY);
+      const saved = localStorage.getItem(STORAGE_USER);
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -24,10 +24,13 @@ export const AuthProvider = ({ children }) => {
   });
 
   const [accessToken, setAccessToken] = useState(() => {
-    return localStorage.getItem(STORAGE_KEY) || null;
+    return localStorage.getItem(STORAGE_ACCESS) || null;
   });
 
-  // Whenever we have a token, set the Axios header
+  const [refreshToken, setRefreshToken] = useState(() => {
+    return localStorage.getItem(STORAGE_REFRESH) || null;
+  });
+
   useEffect(() => {
     if (accessToken) {
       setAuthToken(accessToken);
@@ -39,22 +42,41 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback((username, access, refresh) => {
     setUser({ username });
     setAccessToken(access);
-    // Persist to localStorage
-    localStorage.setItem(STORAGE_KEY, access);
-    localStorage.setItem(USER_KEY, JSON.stringify({ username }));
+    setRefreshToken(refresh);
+    localStorage.setItem(STORAGE_ACCESS, access);
+    localStorage.setItem(STORAGE_REFRESH, refresh);
+    localStorage.setItem(STORAGE_USER, JSON.stringify({ username }));
     setAuthToken(access);
   }, []);
 
   const logout = useCallback(() => {
     setUser(null);
     setAccessToken(null);
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(USER_KEY);
+    setRefreshToken(null);
+    localStorage.removeItem(STORAGE_ACCESS);
+    localStorage.removeItem(STORAGE_REFRESH);
+    localStorage.removeItem(STORAGE_USER);
     setAuthToken(null);
   }, []);
 
+  /** Called by the refresh interceptor when a new access token is fetched */
+  const updateAccessToken = useCallback((newAccess) => {
+    setAccessToken(newAccess);
+    localStorage.setItem(STORAGE_ACCESS, newAccess);
+    setAuthToken(newAccess);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, accessToken, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        accessToken,
+        refreshToken,
+        login,
+        logout,
+        updateAccessToken,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
