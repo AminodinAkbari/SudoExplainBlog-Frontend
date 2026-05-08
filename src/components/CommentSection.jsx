@@ -259,9 +259,22 @@ const CommentSection = ({ postSlug }) => {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="text-accent font-mono">
-                    @{comment.author_username}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {comment.author_avatar ? (
+                      <img
+                        src={comment.author_avatar}
+                        alt=""
+                        className="w-10 h-10 rounded-full object-cover border border-accent/40 shadow-[0_0_4px_rgba(16,185,129,0.3)]"
+                      />
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-background border border-accent/30 flex items-center justify-center text-xs text-text-secondary shadow-[0_0_4px_rgba(16,185,129,0.2)]">
+                        @
+                      </div>
+                    )}
+                    <span className="text-accent font-mono">
+                      @{comment.author_username}
+                    </span>
+                  </div>
                   <span className="text-text-secondary">
                     {formatDate(comment.created_at)}
                   </span>
@@ -364,7 +377,7 @@ const CommentSection = ({ postSlug }) => {
                     justLikedIds.has(comment.id) ? "animate-like-pop" : ""
                   }`}
                 >
-                  {comment.is_liked ? "💚" : "LIKE "}
+                  {comment.is_liked ? "💚" : "🤍"}
                 </span>
                 <span>{comment.likes_count || 0}</span>
               </button>
