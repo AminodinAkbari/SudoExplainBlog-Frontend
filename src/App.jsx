@@ -9,6 +9,9 @@ import { AuthProvider } from "./context/AuthContext";
 import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
 
+import DashboardPage from "./pages/DashboardPage";
+import EditPostPage from "./pages/EditPostPage";
+
 function App() {
   return (
     <AuthProvider>
@@ -21,6 +24,8 @@ function App() {
             <Route path={ROUTES.POST_DETAIL} element={<PostDetail />} />
             <Route path={ROUTES.LOGIN} element={<LoginPage />} />
             <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
+            <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
+            <Route path="/dashboard/edit/:slug" element={<EditPostPage />} />
           </Routes>
         </main>
         <Footer />

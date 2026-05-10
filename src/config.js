@@ -6,6 +6,7 @@ export const ROUTES = {
   POST_DETAIL: "/post/:slug",
   LOGIN: "/login",
   PROFILE: "/profile",
+  DASHBOARD: "/dashboard",
 };
 
 export default API_BASE_URL;

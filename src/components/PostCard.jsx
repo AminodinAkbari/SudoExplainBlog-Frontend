@@ -48,9 +48,9 @@ const PostCard = ({ post, delay = 0 }) => {
       )}
 
       {/* Category badge */}
-      {category.length > 0 && (
-        <span className="text-xs font-mono text-accent bg-background px-2 py-0.5 rounded-full self-start mb-2">
-          {category[0].name}
+      {post.category && (
+        <span className="text-xs font-mono text-accent bg-background px-2 py-0.5 rounded-full">
+          {post.category}
         </span>
       )}
 

@@ -134,7 +134,7 @@ const LoginPage = () => {
         <div className="bg-background p-6 font-mono text-lg min-h-[420px] flex flex-col">
           {/* Internet blackout message */}
           {activeTab === "register" && (
-            <div className="mb-4 text-xs text-text-secondary border border-border rounded-lg px-3 py-2 bg-background flex items-center gap-2">
+            <div className="mb-4 text-xs font-bold bg-red-400 border border-border rounded-lg px-3 py-2 bg-background flex items-center gap-2">
               <span className="text-accent">⚫</span>
               Internet blackout in Iran. No email verification required.
             </div>

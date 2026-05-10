@@ -65,3 +65,30 @@ export const fetchAllPosts = async ({
   const response = await api.get(url, { params });
   return response.data;
 };
+
+// APIs for CRUD posts by authors
+export const fetchMyPosts = async () => {
+  // Use the /post endpoint (CRUDPostsViewset) – it returns all posts for staff.
+  const response = await api.get("/post"); // api already has base URL
+  return response.data; // paginated list
+};
+
+export const createPost = async (postData) => {
+  const response = await api.post("/post", postData);
+  return response.data;
+};
+
+export const updatePost = async (slug, postData) => {
+  const response = await api.patch(`/post/${slug}`, postData);
+  return response.data;
+};
+
+export const fetchPostForEdit = async (slug) => {
+  // Get single post for editing – uses the same viewset with slug lookup
+  const response = await api.get(`/post/${slug}`);
+  return response.data;
+};
+
+export const softDeletePost = async (slug) => {
+  return updatePost(slug, { status: "deleted" });
+};

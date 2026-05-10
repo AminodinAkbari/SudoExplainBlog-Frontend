@@ -87,14 +87,11 @@ const PostDetail = () => {
             #{tag.name}
           </Link>
         ))}
-        {category.map((catId) => (
-          <span
-            key={catId}
-            className="text-xs px-2 py-0.5 bg-accent/10 text-accent rounded border border-accent/30"
-          >
-            Category Place Holder !
+        {post.category && (
+          <span className="text-xs px-2 py-0.5 bg-accent/10 text-accent rounded border border-accent/30">
+            {post.category.name}
           </span>
-        ))}
+        )}
       </div>
 
       {/* Title */}

@@ -12,7 +12,7 @@ const absoluteUrl = (url) => {
 };
 
 const ProfilePage = () => {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth(); // ← get updateUser
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -24,6 +24,10 @@ const ProfilePage = () => {
   const [editingBio, setEditingBio] = useState(false);
   const [bioText, setBioText] = useState("");
 
+  // Username editing state
+  const [editingUsername, setEditingUsername] = useState(false);
+  const [usernameText, setUsernameText] = useState("");
+
   const loadProfile = async () => {
     try {
       const data = await fetchCurrentUser();
@@ -31,6 +35,7 @@ const ProfilePage = () => {
       const rawAvatar = data.avatar || data.avatar_url || null;
       setAvatarUrl(absoluteUrl(rawAvatar));
       setBioText(data.bio || "");
+      setUsernameText(data.username || "");
     } catch (err) {
       console.error("Failed to load profile.");
     } finally {
@@ -71,6 +76,18 @@ const ProfilePage = () => {
     }
   };
 
+  const handleSaveUsername = async () => {
+    try {
+      const updated = await updateProfile({ username: usernameText });
+      setProfile(updated);
+      // Update global auth context so navbar changes
+      updateUser({ username: updated.username });
+      setEditingUsername(false);
+    } catch (err) {
+      alert("Failed to update username.");
+    }
+  };
+
   const formatDate = (dateStr) => {
     if (!dateStr) return "—";
     return new Date(dateStr).toLocaleDateString("en-US", {
@@ -102,9 +119,8 @@ const ProfilePage = () => {
         <p className="text-text-secondary animate-pulse">Loading...</p>
       ) : profile ? (
         <div className="space-y-8">
-          {/* Top section: avatar + user info */}
+          {/* Avatar + user info */}
           <div className="flex items-start gap-6">
-            {/* Avatar – clickable, no additional button */}
             <div
               className="relative flex-shrink-0 w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-accent/40 bg-surface flex items-center justify-center cursor-pointer hover:border-accent transition-colors overflow-hidden group"
               onClick={() => fileInputRef.current?.click()}
@@ -125,18 +141,54 @@ const ProfilePage = () => {
                   @
                 </span>
               )}
-              {/* Hover overlay with camera icon */}
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <span className="text-white text-2xl">📷</span>
               </div>
             </div>
 
-            {/* Right column: username + bio + badges */}
             <div className="flex-1 min-w-0 space-y-3">
+              {/* Username */}
               <div>
-                <p className="text-xl font-bold text-text-primary font-mono">
-                  @{profile.username}
-                </p>
+                {editingUsername ? (
+                  <div>
+                    <input
+                      value={usernameText}
+                      onChange={(e) => setUsernameText(e.target.value)}
+                      className="w-full bg-background border border-border rounded p-2 text-text-primary text-sm"
+                      maxLength={150}
+                      autoFocus
+                    />
+                    <div className="flex gap-2 mt-1">
+                      <button
+                        onClick={handleSaveUsername}
+                        className="text-xs px-3 py-1 bg-accent/10 text-accent rounded-full hover:bg-accent/20"
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={() => {
+                          setEditingUsername(false);
+                          setUsernameText(profile.username || "");
+                        }}
+                        className="text-xs px-3 py-1 text-text-secondary hover:text-text-primary"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <p className="text-xl font-bold text-text-primary font-mono">
+                      @{profile.username}
+                    </p>
+                    <button
+                      onClick={() => setEditingUsername(true)}
+                      className="text-xs text-accent hover:underline flex-shrink-0"
+                    >
+                      edit
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Bio */}
@@ -199,7 +251,6 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          {/* Hidden file input */}
           <input
             ref={fileInputRef}
             type="file"

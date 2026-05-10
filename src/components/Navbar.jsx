@@ -63,6 +63,15 @@ const Navbar = () => {
               All Posts
             </Link>
 
+            {user?.is_staff && (
+              <Link
+                to={ROUTES.DASHBOARD}
+                className="text-sm font-medium text-text-primary hover:text-accent border border-border hover:border-accent px-4 py-2 rounded-full transition-colors"
+              >
+                Dashboard
+              </Link>
+            )}
+
             {logoutPhase !== "idle" && logoutPhase !== "done" ? (
               /* ---------- Logout animation ---------- */
               <div className="relative flex items-center">
