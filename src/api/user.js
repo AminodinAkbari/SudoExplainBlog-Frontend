@@ -16,3 +16,8 @@ export const updateProfile = async (data) => {
   const response = await api.patch("/me/", data);
   return response.data;
 };
+
+export const fetchPublicUser = async (username) => {
+  const response = await api.get(`/users/${username}/`);
+  return response.data;
+};

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   fetchComments,
@@ -271,9 +272,12 @@ const CommentSection = ({ postSlug }) => {
                         @
                       </div>
                     )}
-                    <span className="text-accent font-mono">
+                    <Link
+                      to={`/author/${comment.author_username}`}
+                      className="text-accent font-mono hover:underline"
+                    >
                       @{comment.author_username}
-                    </span>
+                    </Link>
                   </div>
                   <span className="text-text-secondary">
                     {formatDate(comment.created_at)}

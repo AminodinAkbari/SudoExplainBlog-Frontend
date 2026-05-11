@@ -112,7 +112,11 @@ const PostDetail = () => {
 
       {/* Meta */}
       <div className="flex items-center gap-2 text-sm text-text-secondary mb-8 border-b border-border pb-6">
-        <span className="text-accent">@{author_username}</span>
+        <span className="text-accent">
+          <Link to={`/author/${author_username}`} className="hover:underline">
+            @{author_username}
+          </Link>
+        </span>
         <span>·</span>
         <time dateTime={published}>{formattedDate}</time>
       </div>

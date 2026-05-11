@@ -11,6 +11,7 @@ import ProfilePage from "./pages/ProfilePage";
 
 import DashboardPage from "./pages/DashboardPage";
 import EditPostPage from "./pages/EditPostPage";
+import PublicProfilePage from "./pages/PublicProfilePage";
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
             <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
             <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
             <Route path="/dashboard/edit/:slug" element={<EditPostPage />} />
+            <Route path="/author/:username" element={<PublicProfilePage />} />
           </Routes>
         </main>
         <Footer />
