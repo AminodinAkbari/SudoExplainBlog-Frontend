@@ -3,8 +3,10 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { fetchMyPosts, createPost } from "../api/posts";
 import { fetchTags } from "../api/tags";
-import { fetchCategories } from "../api/categories"; // new
+import { fetchCategories } from "../api/categories";
 import { ROUTES } from "../config";
+import ImageUploader from "../components/ImageUploader";
+import MyImagesModal from "../components/MyImagesModal";
 
 const DashboardPage = () => {
   const { user } = useAuth();
@@ -13,6 +15,7 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showImagesModal, setShowImagesModal] = useState(false);
 
   // Form fields
   const [title, setTitle] = useState("");
@@ -161,6 +164,12 @@ const DashboardPage = () => {
         >
           {showForm ? "Cancel" : "+ New Post"}
         </button>
+        <button
+          onClick={() => setShowImagesModal(true)}
+          className="px-4 py-2 text-sm text-text-secondary border border-border rounded-full hover:border-accent transition-colors"
+        >
+          My Images
+        </button>
       </div>
 
       {showForm && (
@@ -190,6 +199,13 @@ const DashboardPage = () => {
               rows={12}
               className="w-full bg-background border border-border rounded p-2 text-text-primary font-mono text-sm"
               placeholder="<p>Write your HTML here...</p>"
+            />
+            <ImageUploader
+              onImageUploaded={(imageUrl) => {
+                navigator.clipboard.writeText(imageUrl).then(() => {
+                  alert("Image URL copied to clipboard!");
+                });
+              }}
             />
           </div>
 
@@ -334,6 +350,14 @@ const DashboardPage = () => {
           ))}
         </div>
       )}
+      <MyImagesModal
+        isOpen={showImagesModal}
+        onClose={() => setShowImagesModal(false)}
+        onImageSelect={(url) => {
+          // Optionally insert at cursor – or just rely on clipboard
+          // TODO: WHAT IS THIS ?
+        }}
+      />
     </div>
   );
 };

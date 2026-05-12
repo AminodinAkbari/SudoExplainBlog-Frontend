@@ -5,6 +5,8 @@ import { fetchPostForEdit, updatePost, softDeletePost } from "../api/posts";
 import { fetchTags } from "../api/tags";
 import { fetchCategories } from "../api/categories";
 import { ROUTES } from "../config";
+import ImageUploader from "../components/ImageUploader";
+import MyImagesModal from "../components/MyImagesModal";
 
 const EditPostPage = () => {
   const { slug } = useParams();
@@ -32,6 +34,9 @@ const EditPostPage = () => {
 
   // Delete state
   const [deleting, setDeleting] = useState(false);
+
+  // Images modal
+  const [showImagesModal, setShowImagesModal] = useState(false);
 
   // Redirect non-staff
   useEffect(() => {
@@ -141,13 +146,19 @@ const EditPostPage = () => {
   return (
     <div className="max-w-4xl mx-auto py-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-accent">&gt;_ edit post</h1>
         <Link
           to={ROUTES.DASHBOARD}
           className="text-sm text-text-secondary hover:text-accent"
         >
           ← Back to Dashboard
         </Link>
+        <h1 className="text-3xl font-bold text-accent">&gt;_ Edit Post</h1>
+        <button
+          onClick={() => setShowImagesModal(true)}
+          className="px-4 py-2 text-sm text-text-secondary border border-border rounded-full hover:border-accent transition-colors"
+        >
+          My Images
+        </button>
       </div>
 
       {loading ? (
@@ -181,6 +192,14 @@ const EditPostPage = () => {
               rows={16}
               className="w-full bg-background border border-border rounded p-2 text-text-primary font-mono text-sm"
               placeholder="<p>Write your HTML here...</p>"
+            />
+            <ImageUploader
+              onImageUploaded={(imageUrl) => {
+                // Optionally insert into content at cursor (advanced), for now just copy
+                navigator.clipboard.writeText(imageUrl).then(() => {
+                  alert("Image URL copied to clipboard!");
+                });
+              }}
             />
           </div>
 
@@ -296,6 +315,14 @@ const EditPostPage = () => {
           {error && <p className="text-red-400 text-sm">{error}</p>}
         </form>
       )}
+      <MyImagesModal
+        isOpen={showImagesModal}
+        onClose={() => setShowImagesModal(false)}
+        onImageSelect={(url) => {
+          // Optionally insert at cursor – or just rely on clipboard
+          // TODO: WHAT IS THIS ?
+        }}
+      />
     </div>
   );
 };
