@@ -64,6 +64,7 @@ const PostCard = ({ post, delay = 0 }) => {
         <span>{date}</span>
         <span>·</span>
         <span>@{author_username}</span>
+        <span className="ml-5">{post.view_count} views</span>
       </div>
 
       {/* Excerpt */}

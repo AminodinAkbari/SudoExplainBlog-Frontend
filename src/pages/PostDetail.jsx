@@ -1,7 +1,7 @@
 // src/pages/PostDetail.jsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
-import { fetchPostBySlug } from "../api/posts";
+import { fetchPostBySlug, logPostView } from "../api/posts";
 import { ROUTES } from "../config";
 import CommentSection from "../components/CommentSection";
 
@@ -10,6 +10,7 @@ const PostDetail = () => {
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const hasLoggedView = useRef(false);
 
   useEffect(() => {
     const loadPost = async () => {
@@ -18,13 +19,26 @@ const PostDetail = () => {
       try {
         const data = await fetchPostBySlug(slug);
         setPost(data);
+        // Log the view only once per slug (guards against StrictMode double call)
+        if (!hasLoggedView.current) {
+          hasLoggedView.current = true;
+          logPostView(data.slug).catch(() => {});
+        }
       } catch (err) {
         setError("Post not found or failed to load.");
       } finally {
         setLoading(false);
       }
     };
+
     loadPost();
+  }, [slug]);
+
+  // Reset the guard when the slug changes
+  useEffect(() => {
+    return () => {
+      hasLoggedView.current = false;
+    };
   }, [slug]);
 
   if (loading) {
@@ -76,7 +90,7 @@ const PostDetail = () => {
         ← All Posts
       </Link>
 
-      {/* Tags and categories (temporary: show IDs until API returns names) */}
+      {/* Tags, category, and view count */}
       <div className="flex flex-wrap gap-2 mb-4">
         {tags.map((tag) => (
           <Link
@@ -92,6 +106,9 @@ const PostDetail = () => {
             {post.category.name}
           </span>
         )}
+        <span className="text-text-secondary text-sm">
+          {post.view_count} views
+        </span>
       </div>
 
       {/* Title */}

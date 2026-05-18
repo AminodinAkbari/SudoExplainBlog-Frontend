@@ -1,4 +1,5 @@
 import api from "./interceptors";
+import { getVisitorId } from "../utils/visitor";
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("blog_access_token");
@@ -29,6 +30,15 @@ export const fetchPosts = async (pageUrl = null, params = {}) => {
 export const fetchPostBySlug = async (slug) => {
   const response = await api.get(`/post/${slug}`);
   return response.data;
+};
+
+/** a single request for creating new view for the post */
+export const logPostView = async (slug) => {
+  return api.post(`/posts-lists/${slug}/view`, null, {
+    headers: {
+      "X-Visitor-Id": getVisitorId(),
+    },
+  });
 };
 
 /**
