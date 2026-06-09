@@ -59,6 +59,7 @@ export const fetchAllPosts = async ({
   pageUrl = null,
   q = "",
   tags = [],
+  category = "",
 } = {}) => {
   // If there's a search query or tags, use /posts endpoint (search view)
   // Otherwise use /posts-lists (published list)
@@ -71,6 +72,8 @@ export const fetchAllPosts = async ({
     if (hasSearch && q) params.q = q;
     if (hasSearch && tags.length) params.tag = tags;
   }
+
+  if (category) params.category = category;
 
   const response = await api.get(url, { params });
   return response.data;

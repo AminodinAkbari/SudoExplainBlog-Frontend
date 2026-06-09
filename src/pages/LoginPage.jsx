@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { loginRequest, registerRequest } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
 import { ROUTES } from "../config";
@@ -9,6 +9,9 @@ const MAX_USERNAME = 30;
 const MAX_PASSWORD = 128;
 
 const LoginPage = () => {
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get("redirect") || ROUTES.HOME;
+
   const [activeTab, setActiveTab] = useState("login");
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -39,7 +42,7 @@ const LoginPage = () => {
     try {
       const data = await loginRequest(loginUsername, loginPassword);
       login(loginUsername, data.access, data.refresh);
-      navigate(ROUTES.HOME);
+      navigate(redirectTo); // ← go back where you were
     } catch (err) {
       const msg = err.response?.data?.detail || "Login failed.";
       setLoginError(msg);
@@ -65,9 +68,9 @@ const LoginPage = () => {
         try {
           const data = await loginRequest(regUsername, regPassword);
           login(regUsername, data.access, data.refresh);
-          navigate(ROUTES.HOME);
+          navigate(redirectTo); // ← also redirect back
         } catch (loginErr) {
-          // Fallback: switch to login tab with error
+          // fallback to login tab with error
           setRegSuccess("");
           setActiveTab("login");
           setLoginUsername(regUsername);
@@ -151,6 +154,7 @@ const LoginPage = () => {
                 <span className="text-text-primary">username:</span>
                 <input
                   type="text"
+                  autoComplete="username"
                   value={loginUsername}
                   maxLength={MAX_USERNAME}
                   onChange={(e) => setLoginUsername(e.target.value)}
@@ -164,6 +168,7 @@ const LoginPage = () => {
                 <span className="text-text-primary">password:</span>
                 <input
                   type={loginShowPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={loginPassword}
                   maxLength={MAX_PASSWORD}
                   onChange={(e) => setLoginPassword(e.target.value)}
@@ -227,6 +232,7 @@ const LoginPage = () => {
                 <span className="text-text-primary">password:</span>
                 <input
                   type={regShowPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   value={regPassword}
                   maxLength={MAX_PASSWORD}
                   onChange={(e) => setRegPassword(e.target.value)}
@@ -246,6 +252,7 @@ const LoginPage = () => {
                 <span className="text-text-primary">confirm:</span>
                 <input
                   type={regShowPassword2 ? "text" : "password"}
+                  autoComplete="new-password"
                   value={regPassword2}
                   maxLength={MAX_PASSWORD}
                   onChange={(e) => setRegPassword2(e.target.value)}

@@ -488,9 +488,12 @@ const CommentSection = ({ postSlug }) => {
             )
           ) : (
             <div className="mt-8 text-sm text-text-secondary">
-              <a href="/login" className="text-accent hover:underline">
+              <Link
+                to={`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+                className="text-accent hover:underline"
+              >
                 Log in
-              </a>{" "}
+              </Link>{" "}
               to leave a comment.
             </div>
           )}

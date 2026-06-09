@@ -3,13 +3,15 @@ import { useSearchParams } from "react-router-dom";
 import { fetchAllPosts } from "../api/posts";
 import PostCard from "../components/PostCard";
 import PostCardSkeleton from "../components/PostCardSkeleton";
+import CategoryFilter from "../components/CategoryFilter";
 
 const PAGE_SIZE = 10;
 
 const AllPostsPage = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = searchParams.get("q") || "";
   const searchTags = searchParams.getAll("tag");
+  const activeCategory = searchParams.get("category") || "";
 
   const [posts, setPosts] = useState([]);
   const [pagination, setPagination] = useState({ next: null, previous: null });
@@ -19,6 +21,19 @@ const AllPostsPage = () => {
   const [error, setError] = useState(null);
 
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+
+  const handleCategoryChange = (slug) => {
+    // Update URL params, resetting page
+    const newParams = new URLSearchParams(searchParams);
+    if (slug) {
+      newParams.set("category", slug);
+    } else {
+      newParams.delete("category");
+    }
+    // Remove page param to reset to page 1
+    newParams.delete("page");
+    setSearchParams(newParams);
+  };
 
   const getPageNumber = (url) => {
     if (!url) return null;
@@ -34,6 +49,7 @@ const AllPostsPage = () => {
         pageUrl: url,
         q: searchQuery,
         tags: searchTags,
+        category: activeCategory,
       });
       setPosts(data.results);
       setPagination({ next: data.next, previous: data.previous });
@@ -53,7 +69,7 @@ const AllPostsPage = () => {
 
   useEffect(() => {
     loadPosts(null);
-  }, [searchQuery, searchTags.join(",")]); // re‑fetch when search params change
+  }, [searchQuery, searchTags.join(","), activeCategory]); // re‑fetch when search params change (or a category selected)
 
   return (
     <div>
@@ -65,6 +81,12 @@ const AllPostsPage = () => {
               ? `Posts tagged “${searchTags.join(", ")}”`
               : "All Posts"}
         </h1>
+        <div className="mt-4">
+          <CategoryFilter
+            selected={activeCategory}
+            onSelect={handleCategoryChange}
+          />
+        </div>
         <p className="text-text-secondary text-sm mt-1">
           Dive into the complete archive.
         </p>

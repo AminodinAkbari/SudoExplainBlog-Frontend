@@ -1,14 +1,33 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { fetchMyPosts, createPost } from "../api/posts";
+import { fetchMyPosts } from "../api/posts";
+import api from "../api/interceptors";
 import { fetchTags } from "../api/tags";
 import { fetchCategories } from "../api/categories";
 import { ROUTES } from "../config";
 import ImageUploader from "../components/ImageUploader";
 import MyImagesModal from "../components/MyImagesModal";
+import Toast from "../components/Toast";
+
+const getErrorMessage = (err) => {
+  if (err.response?.data) {
+    const data = err.response.data;
+    // If it's an object with field errors, join them
+    if (typeof data === "object") {
+      const firstKey = Object.keys(data)[0];
+      if (firstKey) {
+        return `${firstKey}: ${data[firstKey]}`;
+      }
+    }
+    return JSON.stringify(data);
+  }
+  return err.response?.statusText || "Unknown error";
+};
 
 const DashboardPage = () => {
+  const savingRef = useRef(false);
+  const [toast, setToast] = useState(null);
   const { user } = useAuth();
   const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
@@ -17,12 +36,15 @@ const DashboardPage = () => {
   const [saving, setSaving] = useState(false);
   const [showImagesModal, setShowImagesModal] = useState(false);
 
+  // Bilingual content
+  const [contentFa, setContentFa] = useState("");
+  const [titleFa, setTitleFa] = useState("");
+
   // Form fields
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [status, setStatus] = useState("draft");
   const [selectedTags, setSelectedTags] = useState([]);
-  const [selectedCategories, setSelectedCategories] = useState([]);
 
   // Tag / category data from API
   const [allTags, setAllTags] = useState([]);
@@ -34,6 +56,28 @@ const DashboardPage = () => {
 
   // Category state
   const [selectedCategory, setSelectedCategory] = useState("");
+
+  // Cover
+  const [coverImage, setCoverImage] = useState(null); // File object or null
+  const [coverPreview, setCoverPreview] = useState(null); // data URL for preview
+  const [clearCover, setClearCover] = useState(false);
+
+  const handleCoverChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setCoverImage(file);
+      setClearCover(false);
+      const reader = new FileReader();
+      reader.onload = (ev) => setCoverPreview(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveCover = () => {
+    setCoverImage(null);
+    setCoverPreview(null);
+    setClearCover(true);
+  };
 
   // Redirect non-staff
   useEffect(() => {
@@ -104,46 +148,50 @@ const DashboardPage = () => {
     setSelectedTags(selectedTags.filter((t) => t.slug !== tagSlug));
   };
 
-  // Category toggle (multi‑select)
-  const toggleCategory = (category) => {
-    if (selectedCategories.find((c) => c.slug === category.slug)) {
-      setSelectedCategories(
-        selectedCategories.filter((c) => c.slug !== category.slug),
-      );
-    } else {
-      setSelectedCategories([...selectedCategories, category]);
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("title_fa", titleFa);
+    formData.append("content", content);
+    formData.append("content_fa", contentFa);
+    formData.append("status", status);
+    selectedTags.forEach((tag) => formData.append("tags_input", tag.name));
+    formData.append("category_input", selectedCategory || "");
+    if (coverImage) formData.append("cover_image", coverImage);
+
     try {
-      const payload = {
-        title,
-        content,
-        status,
-        tags_input: selectedTags.map((t) => t.name), // ← correct key
-        category_input: selectedCategory || null,
-      };
-      await createPost(payload);
+      await api.post("/post", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      setToast({ message: "Post created successfully!", type: "success" });
       setShowForm(false);
       resetForm();
       loadPosts();
     } catch (err) {
-      alert("Failed to create post.");
+      const detail = getErrorMessage(err);
+      setToast({ message: `Failed to create post: ${detail}`, type: "error" });
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const resetForm = () => {
     setTitle("");
+    setTitleFa("");
     setContent("");
+    setContentFa("");
     setStatus("draft");
     setSelectedTags([]);
     setSelectedCategory("");
     setTagInput("");
+    setCoverImage(null);
+    setCoverPreview(null);
+    setClearCover(false);
   };
 
   if (!user?.is_staff) return null;
@@ -166,7 +214,8 @@ const DashboardPage = () => {
         </button>
         <button
           onClick={() => setShowImagesModal(true)}
-          className="px-4 py-2 text-sm text-text-secondary border border-border rounded-full hover:border-accent transition-colors"
+          className="px-4 py-2 text-sm text-text-secondary border border-border rounded-full hover:border-accent 
+          hover:text-accent transition-colors"
         >
           My Images
         </button>
@@ -188,6 +237,16 @@ const DashboardPage = () => {
               className="w-full bg-background border border-border rounded p-2 text-text-primary"
               required
             />
+            <label className="block text-sm text-text-secondary mb-1">
+              Title (Persian \ پارسی)
+            </label>
+            <input
+              type="text"
+              value={titleFa}
+              onChange={(e) => setTitleFa(e.target.value)}
+              className="w-full bg-background border border-border rounded p-2 text-text-primary dir-rtl"
+              dir="rtl"
+            />
           </div>
           <div>
             <label className="block text-sm text-text-secondary mb-1">
@@ -200,6 +259,19 @@ const DashboardPage = () => {
               className="w-full bg-background border border-border rounded p-2 text-text-primary font-mono text-sm"
               placeholder="<p>Write your HTML here...</p>"
             />
+            <div>
+              <label className="block text-sm text-text-secondary mb-1">
+                Content (Persian / فارسی)
+              </label>
+              <textarea
+                value={contentFa}
+                onChange={(e) => setContentFa(e.target.value)}
+                rows={12}
+                className="w-full bg-background border border-border rounded p-2 text-text-primary font-mono text-sm"
+                placeholder="<p>متن فارسی خود را بنویسید...</p>"
+                dir="rtl"
+              />
+            </div>
             <ImageUploader
               onImageUploaded={(imageUrl) => {
                 navigator.clipboard.writeText(imageUrl).then(() => {
@@ -207,6 +279,42 @@ const DashboardPage = () => {
                 });
               }}
             />
+          </div>
+          <div>
+            <label className="block text-sm text-text-secondary mb-1">
+              Cover Image
+            </label>
+            <div className="flex items-start gap-4">
+              <div className="flex-1">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverChange}
+                  className="block w-full text-xs text-text-secondary file:mr-3 file:py-1 file:px-3 file:rounded-full file:border file:border-border file:bg-background file:text-text-primary file:text-xs hover:file:border-accent"
+                />
+              </div>
+              {coverPreview && !clearCover && (
+                <div className="relative w-32 h-20 rounded overflow-hidden border border-border">
+                  <img
+                    src={coverPreview}
+                    alt="Cover"
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveCover}
+                    className="absolute top-1 right-1 bg-red-400/80 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+            </div>
+            {clearCover && (
+              <p className="text-xs text-text-secondary mt-1">
+                Cover will be removed on save.
+              </p>
+            )}
           </div>
 
           {/* Tags selector */}
@@ -265,6 +373,7 @@ const DashboardPage = () => {
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full bg-background border border-border rounded p-2 text-text-primary"
+              required={true}
             >
               <option value="">-- select category --</option>
               {allCategories.map((cat) => (
@@ -358,6 +467,13 @@ const DashboardPage = () => {
           // TODO: WHAT IS THIS ?
         }}
       />
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   );
 };

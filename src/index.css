@@ -12,6 +12,28 @@
   --max-width-8xl: 90rem; /* 1440px */
 }
 
+/* Light theme overrides */
+[data-theme="light"] {
+  --color-background: #f8fafc; /* slate-50  */
+  --color-surface: #ffffff; /* white     */
+  --color-text-primary: #0f172a; /* slate-900 */
+  --color-text-secondary: #475569; /* slate-600 */
+  --color-accent: #0d9488; /* teal-600  – a bit softer than green */
+  --color-accent-hover: #0f766e; /* teal-700  */
+  --color-border: #cbd5e1; /* slate-300 */
+}
+
+*,
+*::before,
+*::after {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    fill 0.3s ease,
+    stroke 0.1s ease,
+    color 2.5s ease;
+}
+
 @layer base {
   html {
     font-size: 18px;
@@ -23,11 +45,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-}
-
-/* smooth transitions for all colour changes */
-* {
-  @apply transition-colors duration-200;
 }
 
 @keyframes fadeInUp {

@@ -32,11 +32,12 @@ const HomePage = () => {
       {/* Hero section */}
       <section className="mb-10 text-center">
         <h1 className="text-4xl md:text-5xl font-bold text-accent mb-3">
-          &gt;_ geek wisdom
+          &gt;_ Sudo Explain
         </h1>
         <p className="text-text-secondary text-lg max-w-2xl mx-auto">
-          Exploring Python, Django, FastAPI, Machine Learning, and the art of
-          building software.
+          Programming, how economies work, and the cosmos. <br />
+          If none of this moves you, that's fine — not every scope needs your
+          eye.
         </p>
       </section>
 

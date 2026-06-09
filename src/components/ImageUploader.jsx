@@ -37,7 +37,7 @@ const ImageUploader = ({ onImageUploaded, className = "" }) => {
       if (onImageUploaded) onImageUploaded(result.image);
     } catch (err) {
       setError(
-        "Upload failed. Check file size/format (max 8MB, JPEG/PNG/WEBP).",
+        "Upload failed. Check file size/format (max 1MB, JPEG/PNG/WEBP).",
       );
     } finally {
       setUploading(false);
@@ -87,6 +87,7 @@ const ImageUploader = ({ onImageUploaded, className = "" }) => {
           <button
             onClick={handleUpload}
             disabled={uploading || !preview}
+            type="button"
             className="px-4 py-1 text-xs bg-accent/10 text-accent border border-accent/30 rounded-full hover:bg-accent/20 disabled:opacity-50 transition-colors"
           >
             {uploading ? "Uploading..." : "Upload"}
@@ -94,6 +95,7 @@ const ImageUploader = ({ onImageUploaded, className = "" }) => {
           {preview && (
             <button
               onClick={clearSelection}
+              type="button"
               className="px-3 py-1 text-xs text-text-secondary hover:text-text-primary"
             >
               Clear

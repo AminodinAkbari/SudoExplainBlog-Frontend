@@ -6,6 +6,7 @@ import { ROUTES } from "../config";
 import CommentSection from "../components/CommentSection";
 
 const PostDetail = () => {
+  const [showPersian, setShowPersian] = useState(false);
   const { slug } = useParams();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -67,6 +68,7 @@ const PostDetail = () => {
 
   const {
     title,
+    title_fa,
     content,
     published,
     author_username,
@@ -90,6 +92,20 @@ const PostDetail = () => {
         ← All Posts
       </Link>
 
+      {post.content_fa && (
+        <button
+          onClick={() => setShowPersian(!showPersian)}
+          className={`ml-3 text-xs px-2 py-1 rounded border transition-colors ${
+            showPersian
+              ? "bg-accent/10 text-accent border-accent/30"
+              : "text-text-secondary border-border hover:border-accent"
+          }`}
+          title={showPersian ? "Show English" : "Show Persian"}
+        >
+          {showPersian ? "English" : "پارسی"}
+        </button>
+      )}
+
       {/* Tags, category, and view count */}
       <div className="flex flex-wrap gap-2 mb-4">
         {tags.map((tag) => (
@@ -102,9 +118,12 @@ const PostDetail = () => {
           </Link>
         ))}
         {post.category && (
-          <span className="text-xs px-2 py-0.5 bg-accent/10 text-accent rounded border border-accent/30">
+          <Link
+            className="text-xs px-2 py-0.5 bg-accent/10 text-accent rounded border border-accent/30 hover:border-accent"
+            to={`/posts?category=${post.category.slug}`}
+          >
             {post.category.name}
-          </span>
+          </Link>
         )}
         <span className="text-text-secondary text-sm">
           {post.view_count} views
@@ -112,9 +131,19 @@ const PostDetail = () => {
       </div>
 
       {/* Title */}
-      <h1 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
-        {title}
-      </h1>
+
+      {showPersian && title_fa ? (
+        <h1
+          className="text-3xl md:text-4xl font-bold text-text-primary mb-4"
+          dir="rtl"
+        >
+          {title_fa}
+        </h1>
+      ) : (
+        <h1 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+          {title}
+        </h1>
+      )}
 
       {/* Cover image */}
       {cover_image && (
@@ -141,7 +170,11 @@ const PostDetail = () => {
       {/* Content – rendered HTML */}
       <div
         className="prose prose-invert max-w-none prose-headings:text-text-primary prose-p:text-text-primary prose-a:text-accent prose-strong:text-text-primary prose-code:text-accent prose-code:bg-background prose-code:px-1 prose-code:rounded prose-code:text-sm"
-        dangerouslySetInnerHTML={{ __html: content }}
+        dir={`${showPersian && post.content_fa ? "rtl" : null}`}
+        dangerouslySetInnerHTML={{
+          __html:
+            showPersian && post.content_fa ? post.content_fa : post.content,
+        }}
       />
       <CommentSection postSlug={slug} />
     </div>
